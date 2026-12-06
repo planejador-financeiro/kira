@@ -1135,6 +1135,31 @@ nav button.on,#nav button.on{background:var(--surface-2);color:var(--text);font-
 #otto.explica #ottoAv{box-shadow:0 0 0 3px var(--accent),0 0 0 8px color-mix(in srgb,var(--accent) 28%,transparent),0 6px 18px rgba(0,0,0,.3)}
 #otto.explica #ottoAv::after{content:"?";position:absolute;right:-4px;top:-4px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:800 15px/24px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 #ottoAv{position:relative}
+/* estado vazio com a Kiki (só onde não há dado ainda) */
+.vazio{display:flex;gap:14px;align-items:center;padding:18px;border:1px dashed var(--border);border-radius:var(--r-lg);color:var(--text-2)}
+.vazio b{color:var(--text)}.vazio p{margin:4px 0 0;font-size:14px}
+/* Painel: "Cabe no bolso?" */
+.dGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.dGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){section[data-tab="painel"] .grid.g4{grid-template-columns:1fr 1fr!important;gap:10px} section[data-tab="painel"] .kpi .val{font-size:20px} section[data-tab="painel"] .kpi .note{font-size:11.5px}}
+@media (max-width:360px){.dGrid{grid-template-columns:1fr}}
+@media (max-width:600px){.dMed{padding:10px 12px}.dVal{font-size:19px}.dNota{font-size:11.5px}}
+.dMed{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px;transition:border-color var(--dur-1),transform var(--dur-1)}
+.dMed:hover{border-color:color-mix(in srgb,var(--text) 25%,var(--border))}
+.dTit{font-size:12.5px;color:var(--text-2)}.dVal{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.dBar{position:relative;display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:visible}
+.dBar i{display:block;height:100%;border-radius:4px;transition:width .6s var(--ease)}
+.dBar b{position:absolute;top:-3px;width:2px;height:14px;background:var(--text-2);border-radius:1px}
+.dSt{font-size:13px;font-weight:650}.dNota{font-size:12px;color:var(--text-3);line-height:1.35}
+@media (prefers-reduced-motion:reduce){.dBar i{transition:none}}
+/* cenário sem foto fica baixo e discreto (a decisão vem antes) */
+.garagem .cena:not(:has(.carroFoto)){aspect-ratio:16/4;max-height:190px}
+.garagem .cena:not(:has(.carroFoto)) .anim-sol{opacity:.45}
+@media (max-width:600px){.garagem .cena:not(:has(.carroFoto)){aspect-ratio:16/7}}
+/* aviso de conquista no celular: abaixo do topo, sem cobrir o logo */
+@media (max-width:820px){.xbConq{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}}
+/* celular: balão da Kiki como faixa larga acima da barra de abas, sem cobrir o meio da tela */
+@media (max-width:600px){#ottoBal{max-width:calc(100vw - 112px)!important;max-height:42vh;overflow:auto}}
 </style>
 </head>
 <body>
@@ -1200,15 +1225,20 @@ nav button.on,#nav button.on{background:var(--surface-2);color:var(--text);font-
       <select id="selCarro"></select></label>
     <span id="pStatus"></span>
   </div>
-  <div class="card garagem" style="margin-bottom:16px">
-    <div class="chips" id="carChips"></div>
-    <div id="pFoto" style="margin-top:12px"></div>
-  </div>
   <div class="grid g4">
     <div class="card kpi"><div class="lbl">Entrada</div><div class="val" id="kEntrada"></div><div class="note" id="kEntradaN"></div></div>
     <div class="card kpi"><div class="lbl">Parcela</div><div class="val" id="kParcela"></div><div class="note" id="kParcelaN"></div></div>
     <div class="card kpi"><div class="lbl">Quita em</div><div class="val" id="kQuita"></div><div class="note" id="kQuitaN"></div></div>
     <div class="card kpi"><div class="lbl">Sobra no mês</div><div class="val" id="kSobra"></div><div class="note" id="kSobraN"></div></div>
+  </div>
+  <div class="card decide" id="pDecideCard" style="margin-top:16px">
+    <h2>Cabe no bolso?</h2>
+    <p class="small muted" style="margin:-6px 0 12px">Os quatro termômetros da compra, com os números que você preencheu nas outras abas.</p>
+    <div class="dGrid" id="pDecide"></div>
+  </div>
+  <div class="card garagem" style="margin:16px 0">
+    <div class="chips" id="carChips"></div>
+    <div id="pFoto" style="margin-top:12px"></div>
   </div>
   <div class="grid g2" style="margin-top:16px">
     <div class="card">
@@ -2345,6 +2375,7 @@ function rPainel(R,sit,ratio){
   $("kParcela").textContent=fm(C.parcela); $("kParcelaN").textContent=`${R.n}x · ${nf(R.taxa)}% a.m. · ${semi(c)?"seminovo":"0 km"} · ${pc(ratio,0)} do salário`;
   $("kQuita").textContent=q+" meses"; $("kQuitaN").textContent= q<qb? `em ${mlab(S.fin.primeira,q-1)} · ${qb-q} meses antes`:`em ${mlab(S.fin.primeira,q-1)}`;
   $("kSobra").textContent=fm0(R.sobra); $("kSobraN").textContent="só salários · com app: "+fm0(R.sobraApp);
+  try{ rDecide(R,ratio); }catch(e){ console.warn("decide",e); }
   lineChart($("chSaldo"),[{name:"Só a parcela",color:"var(--series-1)",start:C.financiado,data:R.base.map(r=>({x:r.m,y:r.fim}))},{name:"Com extra",color:"var(--series-2)",start:C.financiado,data:R.com.map(r=>({x:r.m,y:r.fim}))}],{label:"Saldo devedor",xl:(i,full)=>mlab(S.fin.primeira,i-1)});
   const renda=R.sal+(S.renda.irmao||0), items=[["Contas fixas da casa",R.casa],["Parcela do carro",C.parcela],["Amortização extra",R.extraOrc],[`IPVA (parcela de ${ipvaN(c)}x)`,R.ipvaM],["Seguro",S.custos.seguro||0],["Reserva de manutenção",S.custos.manut||0]];
   $("pFluxo").innerHTML=split("Renda da casa (você + irmão)",fm(renda),"")+items.filter(i=>i[1]).map(i=>`<div style="padding:6px 0"><div class="row" style="justify-content:space-between"><span class="small">${i[0]}</span><span class="small" style="font-variant-numeric:tabular-nums">${fm(i[1])} · ${pc(renda?i[1]/renda:0,0)}</span></div><div class="bar" style="margin-top:4px"><i style="width:${Math.min(100,renda?i[1]/renda*100:0)}%"></i></div></div>`).join("")
@@ -2362,6 +2393,26 @@ function rPainel(R,sit,ratio){
   const tl=[[fmtD(hoje),"Hoje"],[fmtD(new Date(fe.inicio+"T12:00")),"Início das férias"],[mlab(fe.compra),"Compra do carro"],[mlab(S.fin.primeira),"1ª parcela"],[mlab(S.fin.primeira,R.com.length-1),"Última parcela (com amortização)"],[mlab(S.fin.primeira,R.n-1),"Fim do contrato sem amortizar"]];
   $("pTimeline").innerHTML=tl.map(x=>`<li><span class="d">${x[0]}</span><span>${x[1]}</span></li>`).join("");
 }
+/* "Cabe no bolso?": quatro medidores com dados reais (sem números inventados).
+   Só a parcela tem um limite de referência (a regra comum de até 30% do salário); os outros mostram o progresso até a meta que a pessoa definiu. */
+function rDecide(R,ratio){ const el=$("pDecide"); if(!el) return;
+  const renda=R.sal+(S.renda.irmao||0), M=S.metaEnt||{}, alvoE=(R.c.preco||0)*(M.pct||0)/100, pE=alvoE? Math.min(1,Math.max(0,R.ent)/alvoE):0, faltaE=Math.max(0,alvoE-Math.max(0,R.ent));
+  const mesesE= faltaE<=0? 0 : (M.porMes>0? Math.ceil(faltaE/M.porMes) : null);
+  const alvoR=(S.reserva.meses||3)*R.carroMes, gR=S.reserva.guardado||0, pR=alvoR? Math.min(1,gR/alvoR):0;
+  const cor=v=>v==="good"?"var(--good)":v==="warn"?"var(--warn)":"var(--bad)";
+  const med=(tit,val,p,status,rotulo,nota,ref,aba)=>`<button type="button" class="dMed" data-ir="${aba}" title="Abrir ${tit.toLowerCase()}">
+      <span class="dTit">${tit}</span><span class="dVal">${val}</span>
+      <span class="dBar" role="img" aria-label="${tit}: ${val}"><i style="width:${(Math.max(0,Math.min(1,p))*100).toFixed(1)}%;background:${cor(status)}"></i>${ref!=null?`<b style="left:${(ref*100).toFixed(1)}%"></b>`:""}</span>
+      <span class="dSt" style="color:${cor(status)}">${rotulo}</span><span class="dNota">${nota}</span></button>`;
+  const sp=situacao(ratio,R.sobra), stP= !R.sal? "warn" : sp[0];
+  const pCarro= renda? R.carroMes/renda : 0;
+  el.innerHTML=
+    med("Parcela ÷ salário", R.sal? pc(ratio,0) : "—", R.sal? ratio/.5 : 0, stP, !R.sal? "Preencha o salário" : sp[1], `${fm0(R.C.parcela)} de ${fm0(R.sal)}. Referência comum: até 30%.`, .6, "renda")
+   +med("Carro inteiro ÷ renda da casa", renda? pc(pCarro,0) : "—", renda? pCarro : 0, !renda? "warn" : R.sobra>=0? "good" : "bad", !renda? "Preencha a renda" : R.sobra>=0? `Sobram ${fm0(R.sobra)}/mês` : `Faltam ${fm0(-R.sobra)}/mês`, `Parcela, IPVA, seguro e manutenção: ${fm0(R.carroMes)}/mês.`, null, "renda")
+   +med("Entrada juntada", pc(pE,0)+" da meta", pE, pE>=1? "good" : pE>=.5? "warn" : "bad", pE>=1? "Meta batida" : mesesE==null? `Faltam ${fm0(faltaE)}` : `Faltam ${fm0(faltaE)} · ~${mesesE} ${mesesE===1?"mês":"meses"}`, `Meta: ${M.pct||0}% de ${fm0(R.c.preco)} = ${fm0(alvoE)}.`, null, "entrada")
+   +med("Reserva de emergência", pc(pR,0), pR, pR>=1? "good" : pR>=.5? "warn" : "bad", pR>=1? "Completa" : `Faltam ${fm0(Math.max(0,alvoR-gR))}`, `${S.reserva.meses||3} meses do custo do carro (${fm0(alvoR)}).`, null, "renda");
+}
+document.addEventListener("click",e=>{ const b=e.target.closest(".dMed[data-ir]"); if(b) showTab(b.dataset.ir); });
 const fmtD=d=>isNaN(d)?"—":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"}).replace(" de ","/").replace(" de ","/").replace(".","");
 function rRenda(R,ratio){
   $("tContasTot").textContent=fm(R.casa);
@@ -2685,7 +2736,7 @@ function renderPropostas(){ const box=$("propLista"); if(!box) return;
     </div>
     <div class="propRes"></div>
     <div class="row" style="margin-top:8px"><button class="btn sm" data-propusar="${k}">Usar no app</button></div>
-  </div>`).join("");
+  </div>`).join("")+(S.propostas.length? "" : `<div class="vazio" style="grid-column:1/-1">${kkIco("prop",72)}<div><b>Nenhuma proposta ainda</b><p>Quando uma loja passar preço, entrada, prazo e parcela, cadastre aqui. Eu calculo o juro real de cada uma e mostro a melhor.</p></div></div>`);
   syncInputs(); }
 
 /* ---------- 2) CUSTO TOTAL EM N ANOS ---------- */
@@ -5174,10 +5225,11 @@ function borboleta(bx,by,t){ x.save(); x.translate(bx,by); const k=.25+.75*Math.
 function coco(hx,hy){ ln(`M${hx-2} ${hy-14} Q${hx-6} ${hy-30} 156 182`,4,"#fff"); circ(hx,hy-2,15,"#5aa832",4); elip(hx-1,hy-14,7,2.6,"#f6f1dc",2.4); }
 
 /* ---------- poses ---------- */
+const VIDA=new Set(["parado","atencao","escuta","explica","aponta","duvida","confusa","satisfeita","desapontada","pensa","curiosa","feliz"]);
 function pose(e,t,c){
   const P={ vira:0, cabA:s(t*.9)*.025, cabX:0, cabY:0, olho:"ponto", olhos:1, pup:1, olhar:0, olharY:0, sobr:"normal", boca:"w", rubor:.6,
     bE:.15, bD:.15, lE:74, lD:74, dE:0, dD:0, cauda:s(t*1.4)*.08, pulo:0, sx:1, sy:1+s(t*2.2)*.01, corpoA:0, deco:[], emite:[], props:[] };
-  if(e==="parado"){ const k=t%7; P.olhar=s(t*.4)*2.5; if(k>4&&k<5.6){ P.vira=.32*s((k-4)/1.6*Math.PI); P.olhar=-3; } P.bE=.15+s(t*1.1)*.03; P.bD=.15-s(t*1.1)*.03; }
+  if(e==="parado"){ const k=t%13; P.olhar=s(t*.4)*1.5; if(k>9&&k<10.6){ P.vira=.32*s((k-4)/1.6*Math.PI); P.olhar=-3; } P.bE=.15+s(t*1.1)*.03; P.bD=.15-s(t*1.1)*.03; }
   if(e==="acena"){ P.bD=2.55+s(t*10)*.35; P.lD=66; P.dD=-10; P.boca="sorriso"; P.sobr="alta"; P.cabA=.07; P.cauda=s(t*5)*.18; P.rubor=.9; }
   if(e==="pensa"){ P.bD=-1.9; P.lD=44; P.dD=10; P.olhar=3; P.olharY=-4; P.boca="onda"; P.sobr="alta"; P.cabA=.1+s(t*1.2)*.03; P.deco=["pergunta"]; P.cauda=s(t*1.6)*.12; }
   if(e==="festa"){ const b=Math.abs(s(t*5)); P.vira=1; P.olho="feliz"; P.boca="sorriso"; P.pulo=-b*20; P.sy=1-.08*(1-Math.min(1,b*4)); P.sx=1+.05*(1-Math.min(1,b*4)); P.bE=P.bD=2.75+s(t*12)*.2; P.lE=P.lD=66; P.cauda=s(t*10)*.3; P.rubor=1; P.emite=[["confete",.05,2]]; }
@@ -5205,8 +5257,26 @@ function pose(e,t,c){
     P.vira=cl((150-bx)/70,-1,1)*(Math.abs(bx-150)>60?1:.4); P.olhar=cl((bx-150)/16,-4,4); P.olharY=cl((by-100)/16,-4,4); P.boca="sorriso"; P.sobr="alta"; P.cauda=s(t*6)*.2; P.props=["borboleta"];
     if(k>3.8&&k<4.4){ P.sy=.93; P.cabY=5; } if(k>4.4&&k<5.2){ const f=(k-4.4)/.8; P.pulo=-s(f*Math.PI)*28; P.bE=P.bD=2.6; P.lE=P.lD=66; P.boca="aberta"; } }
   if(e==="feliz"){ P.olho="feliz"; P.boca="sorriso"; P.rubor=1; }
+  /* ---- estados novos (mega atualização): atenção, escuta, explicação, apontar, dúvida, confusão, satisfação, desapontamento ---- */
+  if(e==="atencao"){ P.orelhaX=-.35; P.pup=1.2; P.sobr="alta"; P.cabY=-2; P.boca="w"; P.olhar=-1.5; P.bE=P.bD=.1; P.cauda=-.05; }
+  if(e==="escuta"){ const acena=(c%3.2)<.9? s((c%3.2)/.9*Math.PI)*2 : 0; P.cabA=.13; P.cabY=acena; P.olhar=-2; P.olharY=1; P.boca="sorriso"; P.orelhaX=.22; P.rubor=.7; }
+  if(e==="explica"){ const g=s(t*3.1)*.07+s(t*1.3)*.04; P.bE=1.55+g; P.lE=68; P.dE=-6+s(t*2.2)*4; P.cabA=-.06; P.olhar=-3; P.olharY=-1; P.boca="sorriso"; P.sobr="alta"; P.cauda=s(t*1.8)*.1; }
+  if(e==="aponta"){ P.bE=1.42+s(t*2)*.02; P.lE=80; P.dE=0; P.cabA=-.08; P.olhar=-3.5; P.olharY=-1; P.boca="w"; P.sobr="alta"; P.orelhaX=-.2; }
+  if(e==="duvida"){ P.cabA=.13+s(t*.9)*.02; P.sobr="alta"; P.boca="onda"; P.olhar=2.5; P.olharY=-2.5; P.bE=P.bD=.95; P.lE=P.lD=54; P.dE=P.dD=-34; P.deco=["pergunta"]; P.cauda=s(t*1.2)*.06; }
+  if(e==="confusa"){ const lado=Math.floor(c/1.3)%2?1:-1; P.cabA=lado*.12; P.olhar=lado*3.2; P.olharY=-1; P.boca="onda"; P.sobr="alta"; P.deco=["pergunta"]; P.orelhaX=lado*.3; P.bD=-1.9; P.lD=44; P.dD=10; }
+  if(e==="satisfeita"){ P.olho="feliz"; P.boca="sorriso"; P.rubor=.95; P.cabY=s(t*1.5)*1.2; P.cabA=.04; P.bE=P.bD=.28; P.cauda=s(t*2.2)*.14; P.sx=P.sy=1.01; }
+  if(e==="desapontada"){ P.sobr="triste"; P.boca="triste"; P.olharY=4; P.olhar=-1; P.cabY=4; P.cabA=-.06; P.sy=.985; P.bE=P.bD=-.22; P.cauda=.16; P.olhos=.85; P.orelhaX=.35; }
+  /* ---- camada de vida: respiração, piscadas irregulares, orelhas, cauda, olhar e postura (só nos estados calmos) ---- */
+  if(VIDA.has(e)){ const h=n=>{ const v=Math.sin(n*127.1+311.7)*43758.5453; return v-Math.floor(v); };
+    P.sy+=s(t*1.55)*.011; P.bE+=s(t*1.55)*.018; P.bD-=s(t*1.55)*.018;
+    const ph=t*.27+.35*s(t*.37)+.2*s(t*.11), f=ph-Math.floor(ph), dupla=h(Math.floor(ph))<.22;
+    if(f<.028||(dupla&&f>.05&&f<.075)) P.piscaVida=1;
+    const fo=t*.11+.3*s(t*.07), go=fo-Math.floor(fo); if(go<.05) P.orelhaX=(P.orelhaX||0)+s(go/.05*Math.PI*2)*.45;
+    P.cauda+=s(t*1.1)*.05+s(t*2.7+1)*.025; const fc=t*.08+.25*s(t*.05), gc=fc-Math.floor(fc); if(gc<.035) P.cauda+=s(gc/.035*Math.PI)*.22;
+    if(e==="parado"){ const gi=Math.floor(t/3.1+.4*s(t*.2)); P.olhar+=(h(gi)-.5)*4.5; P.olharY+=(h(gi+7)-.5)*2.2; }
+    P.corpoA+=s(t*.21)*.012; }
   if(e==="triste"){ P.sobr="triste"; P.boca="triste"; P.olharY=3; P.olhos=.8; P.semPisca=1; }
-  if(P.olho==="ponto"&&!P.semPisca&&(t%4.2)<.12) P.olhos=.05;
+  if(P.olho==="ponto"&&!P.semPisca&&(VIDA.has(e)? P.piscaVida : (t%4.2)<.12)) P.olhos=.05;
   return P;
 }
 
@@ -5239,11 +5309,11 @@ function pintaQuadro(I,now){
   const main=cv.getContext("2d"); x=main; x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W,H); x.setTransform(...TR);
   parts=I.parts; ultEmi=I.ultEmi; rajada=I.rajada; bxy=I.bxy;
   const P=pose(I.estado,I.estatico?1.3:t,I.estatico?1.3:c); P.cab=I.cab; P.ros=I.ros; if(I.roupa) RP=I.roupa; if(I.ajuste) I.ajuste(P,t,c);
-  let orelha=0;
+  let orelha=I.estatico? cl(P.orelhaX||0,-1,1) : 0;
   if(!I.estatico&&dt>0){ const M=I.mola||(I.mola={}); const h=Math.min(dt,1/30);
     MOLAS.forEach(([k,kk,dd])=>{ const alvo=P[k]; if(typeof alvo!=="number") return; let m=M[k]; if(!m) m=M[k]={v:alvo,vel:0};
       const ac=kk*(alvo-m.v)-dd*m.vel; m.vel+=ac*h; m.v+=m.vel*h; P[k]=m.v; });
-    orelha=cl(-(M.cabA?M.cabA.vel:0)*.6-(M.vira?M.vira.vel:0)*.08,-1,1);
+    orelha=cl(-(M.cabA?M.cabA.vel:0)*.6-(M.vira?M.vira.vel:0)*.08+(P.orelhaX||0),-1,1);
     const vv=Math.abs(M.vira?M.vira.vel:0); P.sy*=1-Math.min(.05,vv*.012); P.sx*=1+Math.min(.03,vv*.008); P.cabY=(P.cabY||0)+Math.min(6,vv*1.6); }
   if(P.props.includes("praia")&&I.vista==="corpo") fundoPraia(x,t); else if(I.fundo) I.fundo(x,t);
   if(I.vista==="corpo"){ const sp=1+P.pulo/80; x.save(); x.globalAlpha=.25*sp; x.fillStyle="#000"; x.beginPath(); x.ellipse(150,368,80*sp,8*sp,0,0,7); x.fill(); x.restore(); }
@@ -5291,7 +5361,7 @@ function cabecaLogo(ctx,cx,cy,larg,expr){ const old=x; x=ctx; const salva=[R,RS,
   const H=contorno(0,0), Q=new Path2D("M126 160 Q150 168 174 160 Q170 190 150 196 Q130 190 126 160 Z"); x.lineJoin="round"; x.strokeStyle="#fff"; x.lineWidth=18; x.stroke(H); x.stroke(Q); x.fillStyle=RS; x.fill(Q); x.lineWidth=5; x.strokeStyle=LN; x.stroke(Q);
   const P={vira:0,olho:expr==="neutra"?"ponto":"feliz",olhos:1,olhar:0,olharY:0,sobr:expr==="neutra"?"normal":"alta",boca:"sorriso",rubor:1,deco:[],esp:1};
   cabecaU(P,0,0,0); x.restore(); [R,RS,RH,DOT]=salva; x=old; }
-window.Kira={cria,cabecaLogo,fundoSol,fundoPalco,estados:["parado","acena","festa","danca","dinheiro","orgulhosa","amor","risada","piscadinha","curiosa","pensa","borboleta","envergonhada","preocupa","brava","chora","susto","espirro","praia","bocejo","dorme","feliz","triste"]};
+window.Kira={cria,cabecaLogo,fundoSol,fundoPalco,estados:["atencao","escuta","explica","aponta","duvida","confusa","satisfeita","desapontada","parado","acena","festa","danca","dinheiro","orgulhosa","amor","risada","piscadinha","curiosa","pensa","borboleta","envergonhada","preocupa","brava","chora","susto","espirro","praia","bocejo","dorme","feliz","triste"]};
 })();
 
 /* ===== Seu Otto: explica cada parte ao passar o mouse (ou ao tocar no celular) ===== */
@@ -5533,21 +5603,30 @@ window.Kira={cria,cabecaLogo,fundoSol,fundoPalco,estados:["parado","acena","fest
     };
   }
   /* ---- Kira: o avatar e o palco leem o estado do mascote a cada quadro ---- */
-  const kAv=Kira.cria(av.querySelector("canvas"),{vista:"busto",fundo:Kira.fundoSol,ajuste:(P,t)=>{ if(otto.classList.contains("fala")&&kAv.estado==="parado"){ const v=Math.sin(t*12.3)*Math.sin(t*3.7+1); P.boca=v>.15?"aberta":"sorriso"; }
+  const kAv=Kira.cria(av.querySelector("canvas"),{vista:"busto",fundo:Kira.fundoSol,ajuste:(P,t)=>{ if(otto.classList.contains("fala")&&/^(parado|explica|aponta|escuta|satisfeita|atencao)$/.test(kAv.estado)){ const v=Math.sin(t*12.3)*Math.sin(t*3.7+1); P.boca=v>.15?"aberta":"sorriso"; }
       if(kAv.olho&&kAv.estado==="parado"){ P.olhar=kAv.olho[0]*3.4; P.olharY=kAv.olho[1]*3.4; P.cabA+=kAv.olho[0]*.05; } }});
   const kPa=Kira.cria(palco.querySelector("canvas"),{vista:"corpo",fundo:Kira.fundoPalco});
-  let extra=null, proxExtra=performance.now()+20000;
+  let extra=null, proxExtra=performance.now()+60000;
+  /* reação no balão -> pose do avatar pequeno (contida: o palco grande mostra a versão completa) */
+  const REAV={festa:"satisfeita",danca:"satisfeita",dinheiro:"satisfeita",orgulhosa:"satisfeita",amor:"feliz",risada:"feliz",surpresa:"atencao",susto:"atencao",relax:"desapontada",preocupa:"preocupa",chora:"desapontada",brava:"desapontada",envergonhada:"envergonhada",pensa:"pensa",curiosa:"curiosa",piscadinha:"piscadinha",praia:"satisfeita",bocejo:"bocejo",acena:"acena",feliz:"feliz"};
   const MAPA={surpresa:"susto",relax:"preocupa"};
   (function guia(now){ requestAnimationFrame(guia); if(document.hidden) return;
     const cl=otto.classList, cab=otto.dataset.cab||"", ros=otto.dataset.ros||"";
     kAv.cab=kPa.cab=cab; kAv.ros=kPa.ros=ros;
     if(palco.offsetParent!==null){ const k=otto.dataset.kira||(cl.contains("festa")?"festa":"parado"); kPa.set(MAPA[k]||k); }
-    let e="parado";
+    /* máquina de estados do avatar: o que está acontecendo de verdade no app decide a pose */
+    let e="parado"; const ae=document.activeElement, digitando=!!(ae&&ae.matches&&ae.matches("section.tab input,section.tab select,section.tab textarea"));
+    const reac=bal.classList.contains("on")&&otto.dataset.kira&&cl.contains("kira")? otto.dataset.kira : "";
     if(cl.contains("dorme")) e="dorme"; else if(cl.contains("pensa")) e="pensa"; else if(cl.contains("acena")) e="acena";
     else if(extra&&now<extra.ate) e=extra.e;
-    else if(!cl.contains("fala")&&!bal.classList.contains("on")){ extra=null;
-      if(now>proxExtra){ const h=new Date(), m=h.getHours()*60+h.getMinutes(); const op=m>=1410?["bocejo","bocejo","curiosa"]:["piscadinha","curiosa","risada","amor","espirro"];
-        extra={e:op[Math.random()*op.length|0],ate:now+3600}; proxExtra=now+22000+Math.random()*26000; e=extra.e; } }
+    else if(reac) e=REAV[reac]||reac;
+    else if(bal.classList.contains("on")) e= cl.contains("explica")? "aponta" : "explica";
+    else if(cl.contains("explica")) e="escuta";
+    else if(digitando) e="atencao";
+    else { extra=null;
+      /* de vez em quando, um gesto pequeno (raro e discreto) */
+      if(now>proxExtra&&!document.hidden){ const h=new Date(), m=h.getHours()*60+h.getMinutes(); const op=m>=1410||m<300?["bocejo","curiosa"]:["curiosa","piscadinha","satisfeita"];
+        extra={e:op[Math.random()*op.length|0],ate:now+3200}; proxExtra=now+60000+Math.random()*60000; e=extra.e; } }
     kAv.set(e);
     if(e==="parado"&&cursor.x>=0){ const r=av.getBoundingClientRect(); if(r.width){ const dx=cursor.x-(r.left+r.width/2), dy=cursor.y-(r.top+r.height/2), d=Math.hypot(dx,dy)||1, g=Math.min(1,d/260); kAv.olho=[dx/d*g,dy/d*g*.8]; } } else kAv.olho=null;
   })(performance.now());
@@ -6055,9 +6134,23 @@ window.Kira={cria,cabecaLogo,fundoSol,fundoPalco,estados:["parado","acena","fest
       n.replaceWith(...sp.childNodes); });
   }
   window.zwTrocaIcones=troca;
+  /* acessibilidade: dá nome a botões só de ícone e a campos de tabela sem rótulo (leitores de tela e teclado) */
+  const txt=el=>(el&&(el.innerText||el.textContent)||"").replace(/\s+/g," ").trim();
+  function rotula(raiz){ if(!raiz||!raiz.querySelectorAll) return;
+    raiz.querySelectorAll("button:not([aria-label])").forEach(b=>{ if(txt(b)) return; const nm=b.title||(b.dataset.del!=null?"Remover":b.classList.contains("x")?"Fechar":""); if(nm) b.setAttribute("aria-label",nm); });
+    raiz.querySelectorAll("td input:not([aria-label]),td select:not([aria-label]),li input[type=checkbox]:not([aria-label]),.anRow input:not([aria-label])").forEach(i=>{ if(i.closest("label")) return;
+      let nm=""; const td=i.closest("td"), tb=i.closest("table");
+      if(td&&tb){ const col=[...td.parentElement.children].indexOf(td), th=tb.querySelector("thead tr")?.children[col], tr=td.parentElement, c0=tr.children[0];
+        const linha= c0&&c0!==td? (txt(c0)||(c0.querySelector("input")||{}).value||"") : ""; nm=[txt(th),linha].filter(Boolean).join(" — "); }
+      else { const li=i.closest("li,.anRow,.row"); nm=txt(li)||i.placeholder||""; }
+      if(nm) i.setAttribute("aria-label",nm.slice(0,120)); });
+    const NOMES={bcPaste:"Colar a tabela de taxas do Banco Central",dBox:"Dados em texto (backup)"};
+    raiz.querySelectorAll("input:not([type=hidden]):not([type=file]):not([aria-label]),textarea:not([aria-label]),select:not([aria-label])").forEach(i=>{ if(i.closest("label")||(i.id&&document.querySelector('label[for="'+i.id+'"]'))) return;
+      const nm=NOMES[i.id]||(/\.nome$/.test(i.dataset.p||"")?"Nome":"")||i.placeholder||i.title; if(nm) i.setAttribute("aria-label",nm); }); }
+  window.zwRotula=rotula;
   let fila=new Set(), agendado=false;
-  const roda=()=>{ agendado=false; const l=[...fila]; fila.clear(); l.forEach(el=>{ if(el.isConnected) troca(el); }); };
-  function inicia(){ troca(document.body);
+  const roda=()=>{ agendado=false; const l=[...fila]; fila.clear(); l.forEach(el=>{ if(el.isConnected){ troca(el); rotula(el); } }); };
+  function inicia(){ troca(document.body); rotula(document.body);
     new MutationObserver(ms=>{ ms.forEach(m=>{ const t=m.type==="characterData"? m.target.parentElement : m.target; if(t) fila.add(t); }); if(!agendado){ agendado=true; requestAnimationFrame(roda); } })
       .observe(document.body,{subtree:true,childList:true,characterData:true}); }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",inicia); else inicia();
