@@ -1117,24 +1117,32 @@ nav button.on,#nav button.on{background:var(--surface-2);color:var(--text);font-
 :root[data-theme="dark"] .frase .fIco .mkPrev{box-shadow:0 0 0 1.5px var(--border)}
 :root[data-theme="dark"] .frase b{color:var(--text)}
 :root[data-theme="dark"] .frase .fAviso{color:var(--warn)}
-/* cenário do carro no tema escuro: céu escuro, sol vermelho, traços claros */
-:root[data-theme="dark"] .cena{background:#121211}
-:root[data-theme="dark"] .cena svg>rect{fill:#141413}
-:root[data-theme="dark"] .cena .anim-vento rect,:root[data-theme="dark"] .cena .anim-vento2 rect{fill:#4a4843}
-:root[data-theme="dark"] .cena .anim-sol{fill:#b3170f}
-:root[data-theme="dark"] .cena .leg b{color:#f3f2ed;background:rgba(12,12,11,.7)}
-:root[data-theme="dark"] .cena .carroFoto.quadro{mix-blend-mode:normal}
-:root[data-theme="dark"] .cena .carroFoto.quadro img{border-radius:10px}
 /* carro sem foto: a Kiki montada no carrinho no lugar do vazio */
-.cena .convite{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;backdrop-filter:none;padding:0}
-.cena .convite .kk{--s:84px}
-.cena .convite .dica{text-shadow:none;color:var(--text-2)}
-@media (max-width:600px){.cena .convite .kk{display:none}}
 @media (prefers-reduced-motion:reduce){.btn,.chip{transition:none}}
 /* Kiki: modo explicação ligado (anel vermelho + "?" no avatar) */
 #otto.explica #ottoAv{box-shadow:0 0 0 3px var(--accent),0 0 0 8px color-mix(in srgb,var(--accent) 28%,transparent),0 6px 18px rgba(0,0,0,.3)}
 #otto.explica #ottoAv::after{content:"?";position:absolute;right:-4px;top:-4px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:800 15px/24px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 #ottoAv{position:relative}
+/* resumo no topo das telas */
+.resumo{display:flex;align-items:center;gap:16px;margin:0 0 16px;padding:14px 16px}
+.resumo .rsNums{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px}
+.rsItem{display:flex;flex-direction:column;gap:2px;min-width:0}.rsRot{font-size:12.5px;color:var(--text-2)}
+.rsVal{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}.rsVal.pos{color:var(--good)}.rsVal.neg{color:var(--bad)}
+.rsNota{font-size:12px;color:var(--text-3);line-height:1.3}.rsBarra{justify-content:center;min-width:180px}
+.ilu{position:relative;flex:none;width:210px;height:120px;color:var(--text)}
+.ilu canvas{position:absolute;left:0;bottom:-6px;width:100px;height:117px}
+.ilu .iluObj{position:absolute;right:0;bottom:0;width:120px;height:100px}
+.ilu-contrato canvas{transform:scaleX(-1)}
+.ilu-moto canvas,.ilu-bomba canvas{left:auto;right:96px}.ilu-moto .iluObj,.ilu-bomba .iluObj{right:auto;left:110px}
+@media (max-width:700px){.resumo{padding:12px}.ilu{width:120px;height:78px}.ilu canvas{width:64px;height:75px;bottom:-4px}.ilu .iluObj{width:72px;height:60px}.ilu-moto canvas,.ilu-bomba canvas{right:58px}.ilu-moto .iluObj,.ilu-bomba .iluObj{left:62px}.rsVal{font-size:18px}.resumo .rsNums{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.resumo .ilu{display:none}}
+/* voltar ao topo: pílula centralizada embaixo da área de conteúdo, longe da Kiki (canto direito) */
+#zwTopo{left:calc(232px + 28px);right:auto;bottom:24px;width:auto;height:48px;padding:0 18px 0 8px;gap:8px;border-radius:999px;background:var(--surface);color:var(--text);border:1.5px solid var(--accent);font:650 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 28px -10px rgba(0,0,0,.55),0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent);transform:translateY(16px) scale(.9);transition:opacity .25s,transform .3s cubic-bezier(.3,1.5,.5,1),bottom .25s ease}
+#zwTopo.on{transform:none}
+#zwTopo:hover{background:var(--accent);color:#fff}
+#zwTopo .kk{--s:30px}
+@media (max-width:820px){#zwTopo{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);height:44px;font-size:13.5px;transform:translate(-50%,16px) scale(.9)} #zwTopo.on{transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){#zwTopo{transition:none}}
 /* estado vazio com a Kiki (só onde não há dado ainda) */
 .vazio{display:flex;gap:14px;align-items:center;padding:18px;border:1px dashed var(--border);border-radius:var(--r-lg);color:var(--text-2)}
 .vazio b{color:var(--text)}.vazio p{margin:4px 0 0;font-size:14px}
@@ -1153,9 +1161,6 @@ nav button.on,#nav button.on{background:var(--surface-2);color:var(--text);font-
 .dSt{font-size:13px;font-weight:650}.dNota{font-size:12px;color:var(--text-3);line-height:1.35}
 @media (prefers-reduced-motion:reduce){.dBar i{transition:none}}
 /* cenário sem foto fica baixo e discreto (a decisão vem antes) */
-.garagem .cena:not(:has(.carroFoto)){aspect-ratio:16/4;max-height:190px}
-.garagem .cena:not(:has(.carroFoto)) .anim-sol{opacity:.45}
-@media (max-width:600px){.garagem .cena:not(:has(.carroFoto)){aspect-ratio:16/7}}
 /* aviso de conquista no celular: abaixo do topo, sem cobrir o logo */
 @media (max-width:820px){.xbConq{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}}
 /* celular: balão da Kiki como faixa larga acima da barra de abas, sem cobrir o meio da tela */
@@ -2008,6 +2013,59 @@ $("nav").addEventListener("drop",e=>{ const it=e.target.closest(".navEd"); if(!i
 function showTab(t){ S.tab=t; save(); const bar=barraIds(); document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.mais? !bar.includes(t) : b.dataset.tab===t)); document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.dataset.tab===t)); window.scrollTo(0,0); render(); }
 $("nav").addEventListener("click",e=>{ const mv=e.target.closest("[data-mv]"); if(mv){ menuMover(mv.dataset.id,+mv.dataset.mv); return; } if(menuEditando) return; const b=e.target.closest("button[data-tab]"); if(b) showTab(b.dataset.tab); });
 
+/* ===================== resumo no topo de cada tela + ilustrações da Kiki (mega atualização) =====================
+   Cada aba abre com os números que decidem, tirados do mesmo cálculo do resto do app. A ilustração só aparece
+   onde ela conta o assunto da aba: moto (renda extra de app), ferramentas (carro atual), bomba (combustível),
+   moedas (entrada), contrato (financiamento) e prancheta (checklist). */
+const ILU_OBJ={
+  moto:`<svg viewBox="0 0 120 100" class="iluObj" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#kiraPincel)">
+    <rect x="14" y="30" width="26" height="22" rx="3" fill="var(--accent)"/><path d="M27 36v10M20 41h14" stroke="#fff" stroke-width="2.4"/>
+    <path d="M30 78c0-14 8-22 22-22h22l10-24h10"/><path d="M78 32l10 40H70" fill="var(--accent)"/><path d="M46 56h26"/>
+    <circle cx="30" cy="80" r="13" fill="var(--surface)"/><circle cx="92" cy="80" r="13" fill="var(--surface)"/><circle cx="30" cy="80" r="3"/><circle cx="92" cy="80" r="3"/></g></svg>`,
+  chave:`<svg viewBox="0 0 120 100" class="iluObj" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#kiraPincel)">
+    <path d="M28 84l38-38" stroke-width="9"/><path d="M66 46a15 15 0 1 1 14 -26l-10 10 6 8 10-8a15 15 0 0 1 -20 16" fill="var(--series-3)"/>
+    <path d="M92 86L64 58" stroke-width="7" stroke="var(--accent)"/><path d="M64 58l-8-8" stroke-width="3"/><rect x="4" y="88" width="112" height="4" rx="2" fill="currentColor" stroke="none" opacity=".25"/></g></svg>`,
+  bomba:`<svg viewBox="0 0 120 100" class="iluObj" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#kiraPincel)">
+    <rect x="22" y="14" width="44" height="74" rx="7" fill="var(--accent)"/><rect x="30" y="22" width="28" height="18" rx="3" fill="var(--surface)"/><path d="M36 31h16" stroke-width="2.4"/>
+    <path d="M66 36c18 0 20 10 20 22v14c0 6 6 8 10 4"/><path d="M92 70l8 8-6 6-8-8z" fill="currentColor"/><path d="M14 90h60"/><path d="M36 54h16M36 64h16" stroke="#fff" stroke-width="2.6"/></g></svg>`,
+  moedas:`<svg viewBox="0 0 120 100" class="iluObj" aria-hidden="true"><g stroke="currentColor" stroke-width="3" stroke-linejoin="round" filter="url(#kiraPincel)" fill="var(--series-3)">
+    ${[[24,4],[56,6],[88,3]].map(([x,n])=>Array.from({length:n},(_,k)=>`<ellipse cx="${x}" cy="${86-k*9}" rx="16" ry="6"/>`).join("")).join("")}
+    <circle cx="96" cy="30" r="12"/><path d="M96 24v12M92 27h7a2.5 2.5 0 0 1 0 5h-6a2.5 2.5 0 0 0 0 5h7" fill="none" stroke-width="2.4"/></g></svg>`,
+  contrato:`<svg viewBox="0 0 120 100" class="iluObj" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#kiraPincel)">
+    <path d="M24 8h50l18 18v68H24z" fill="var(--surface)"/><path d="M74 8v18h18"/><path d="M34 34h30M34 46h46M34 58h46M34 70h22"/>
+    <circle cx="78" cy="78" r="11" fill="var(--accent)" stroke="var(--accent)"/><text x="78" y="83" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" stroke="none" font-family="system-ui">%</text></g></svg>`,
+  prancheta:`<svg viewBox="0 0 120 100" class="iluObj" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#kiraPincel)">
+    <rect x="26" y="12" width="60" height="82" rx="6" fill="var(--surface)"/><rect x="42" y="6" width="28" height="12" rx="3" fill="var(--accent)"/>
+    <path d="M36 36l5 5 9-10M58 38h20M36 56l5 5 9-10M58 58h20M58 78h20"/><rect x="36" y="72" width="12" height="12" rx="2"/></g></svg>`};
+function iluKiki(obj,estado){ return `<div class="ilu ilu-${obj}" aria-hidden="true"><canvas data-kira="corpo" data-estado="${estado}" width="200" height="234"></canvas>${ILU_OBJ[obj]||""}</div>`; }
+function rResumo(t,R){
+  const sec=document.querySelector(`section.tab[data-tab="${t}"]`); if(!sec) return;
+  let box=sec.querySelector(":scope > .resumo");
+  const st=(rot,val,nota,cls)=>`<div class="rsItem"><span class="rsRot">${rot}</span><b class="rsVal${cls?" "+cls:""}">${val}</b>${nota?`<span class="rsNota">${nota}</span>`:""}</div>`;
+  let itens="", ilu="";
+  const c=R.c;
+  if(t==="renda"){ const renda=R.sal+(S.renda.irmao||0); itens=st("Renda da casa",fm0(renda),"você + irmão")+st("Contas fixas",fm0(R.casa))+st("Carro por mês",fm0(R.carroMes),"parcela, IPVA, seguro, manutenção")+st("Sobra",fm0(R.sobra),"",R.sobra<0?"neg":"pos"); }
+  else if(t==="entrada"){ const M=S.metaEnt||{}, alvo=(c.preco||0)*(M.pct||0)/100, falta=Math.max(0,alvo-Math.max(0,R.ent));
+    itens=st("Entrada total",fm0(R.ent),pc(c.preco?R.ent/c.preco:0,0)+" do preço")+st("Meta",fm0(alvo),`${M.pct||0}% de ${fm0(c.preco)}`)+st(falta>0?"Falta juntar":"Situação",falta>0?fm0(falta):"Meta batida",falta>0&&M.porMes>0?`~${Math.ceil(falta/M.porMes)} meses guardando ${fm0(M.porMes)}`:"",falta>0?"":"pos"); ilu=iluKiki("moedas","dinheiro"); }
+  else if(t==="fin"){ itens=st("Parcela",fm(R.C.parcela),`${R.n}x de ${nf(R.taxa)}% a.m.`)+st("CET",pc(R.C.cetAA,1)+" a.a.",pc(R.C.cet,2)+" a.m.")+st("Juros e custos",fm0(R.jurosBase),"pagando todas as parcelas")+st("Valor financiado",fm0(R.C.financiado),"com IOF e tarifas"); ilu=iluKiki("contrato","explica"); }
+  else if(t==="app"){ const tx=tipoExtra(); if(tx==="nenhuma"){ itens=""; } else { const a=R.ap;
+      itens=st(tx==="app"?"Lucro real no mês":"Sobra da renda extra",fm0(a.lucro),"",a.lucro<0?"neg":"pos")+(tx==="app"?st("Por dia trabalhado",fm0(a.porDia),`${S.app.dias||0} dias`):"")+st("Paga do carro",R.carroMes?pc(Math.max(0,a.lucro)/R.carroMes,0):"—",`de ${fm0(R.carroMes)}/mês`)+st("Renda total",fm0(R.sal+a.lucro),"salário + extra");
+      if(tx==="app") ilu=iluKiki("moto","acena"); } }
+  else if(t==="comb"){ const cn=R.cn, ratio=S.app.gasolina?S.app.etanol/S.app.gasolina:0, ef=c.consGas?c.consEt/c.consGas:0, et=ratio<=ef;
+    itens=st("Compensa",et?"Etanol":"Gasolina",`etanol a ${pc(ratio,0)} da gasolina · equilíbrio ${pc(ef,0)}`,"pos")+st("Etanol",fm(cn.kmE)+"/km",fm(S.app.etanol||0)+" o litro")+st("Gasolina",fm(cn.kmG)+"/km",fm(S.app.gasolina||0)+" o litro"); ilu=iluKiki("bomba","piscadinha"); }
+  else if(t==="logan"){ if(temUsado()){ const L=S.logan; let pend=0; (L.manut||[]).forEach(m=>{ if(!m.feito) pend+=(m.peca||0)+(m.mo||0); });
+      itens=st("Vale na entrada",fm0(loganV()),L.usar==="desejado"?"valor desejado":"valor mais provável")+st("Tabela FIPE",L.fipe?fm0(L.fipe):"—")+st("Reparos pendentes",fm0(pend),"",pend>0?"neg":""); ilu=iluKiki("chave","orgulhosa"); } }
+  else if(t==="ferias"){ const f=S.ferias, hoje=new Date(); hoje.setHours(12,0,0,0); const ini=new Date((f.inicio||"")+"T12:00"), faltam=Math.round((ini-hoje)/864e5), tot=(f.liquido||0)*2+(f.bruto||0)/3+(f.horaExtra||0);
+    itens=st("Faltam",isFinite(faltam)?(faltam>=0?faltam+" dias":"já começaram"):"—","para as férias")+st("Total líquido",fm0(tot),"estimado")+st("Vai para a entrada",fm0(S.entrada.ferias||0)); }
+  else if(t==="check"){ let tot=0,ok=0; CHECK.forEach((g,gi)=>g.itens.forEach((_,ii)=>{ tot++; if(S.checklist[gi+"-"+ii]) ok++; }));
+    itens=st("Feito",`${ok} de ${tot}`,"itens do passo a passo")+`<div class="rsItem rsBarra"><span class="rsRot">Progresso</span><span class="dBar"><i style="width:${tot?(ok/tot*100).toFixed(1):0}%;background:var(--good)"></i></span></div>`; ilu=iluKiki("prancheta","orgulhosa"); }
+  if(!itens){ if(box) box.remove(); return; }
+  if(!box){ box=document.createElement("div"); box.className="resumo card"; const ref=sec.querySelector(":scope > p.sub")||sec.querySelector(":scope > h1"); ref.after(box); }
+  const html=`<div class="rsNums">${itens}</div>${ilu}`;
+  if(box.dataset.h!==html){ box.dataset.h=html; box.innerHTML=html; box.classList.toggle("comIlu",!!ilu); }
+}
+{ const nr=novosRender; novosRender=function(t,R){ nr(t,R); try{ rResumo(t,R); }catch(e){ console.warn("resumo",e); } }; }
+
 /* ===== praticidade: Kiki nos títulos com emoji, voltar ao topo, posição salva por aba, atalhos e deslizar entre abas ===== */
 (function(){
   /* títulos (h2) que começam com um emoji conhecido ganham a Kiki junto do objeto */
@@ -2017,10 +2075,15 @@ $("nav").addEventListener("click",e=>{ const mv=e.target.closest("[data-mv]"); i
   let rq=0; new MutationObserver(()=>{ if(rq) return; rq=requestAnimationFrame(()=>{ rq=0; kikiTitulos(); }); }).observe(document.body,{childList:true,subtree:true});
   kikiTitulos();
   /* voltar ao topo */
-  const bt=document.createElement("button"); bt.id="zwTopo"; bt.type="button"; bt.title="Voltar ao topo"; bt.setAttribute("aria-label","Voltar ao topo"); bt.innerHTML=kkIco("topo",34);
+  const bt=document.createElement("button"); bt.id="zwTopo"; bt.type="button"; bt.title="Voltar ao topo"; bt.setAttribute("aria-label","Voltar ao topo"); bt.innerHTML=kkIco("topo",30)+"<span>Voltar ao topo</span>";
   document.body.appendChild(bt); bt.onclick=()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   const posAba={}; let abaAtual=S.tab;
   addEventListener("scroll",()=>{ bt.classList.toggle("on",scrollY>innerHeight*1.2); posAba[abaAtual]=scrollY; },{passive:true});
+  /* se o balão da Kiki abrir por baixo do botão, o botão sobe para cima do balão */
+  const desvia=()=>{ const bal=document.getElementById("ottoBal"); bt.style.bottom=""; if(!bal||!bal.classList.contains("on")) return;
+    const rb=bal.getBoundingClientRect(), rt=bt.getBoundingClientRect(); if(!rb.width) return;
+    const cruza=rt.right>rb.left-8&&rt.left<rb.right+8&&rt.bottom>rb.top-8; if(cruza) bt.style.bottom=(innerHeight-rb.top+12)+"px"; };
+  { const bal=document.getElementById("ottoBal"); if(bal) new MutationObserver(()=>requestAnimationFrame(desvia)).observe(bal,{attributes:true,attributeFilter:["class"],childList:true}); addEventListener("resize",desvia); }
   /* lembra onde a pessoa parou em cada aba e volta para lá */
   const showOrig=showTab; showTab=function(t){ const ant=abaAtual; posAba[ant]=scrollY; showOrig(t); abaAtual=t; const y=posAba[t]; if(y&&t!==ant) requestAnimationFrame(()=>window.scrollTo(0,y)); };
   /* atalhos no computador: Alt+1…9 abre as abas na ordem do menu; Alt+← / Alt+→ anda entre elas */
@@ -2307,7 +2370,7 @@ function garagem(c){
   box.innerHTML=`<div class="cena">${CENA}
     ${temFoto(c)? `<div class="carroFoto ${usaCut||c.fotoAlpha?"recorte":"quadro"}"><img src="${src}" alt="Foto do ${esc(c.nome)}" style="${estiloFoto(c)}"></div>
       <div class="acoes"><label class="btn sm">Trocar foto${inp}</label></div>`
-    : `<div class="convite">${kkIco("carros",84)}<label class="btn pri">📷 Adicionar foto do carro${inp}</label><span class="dica">Dica: foto sem fundo (recortada) fica mais bonita no cenário.</span></div>`}
+    : `<div class="convite"><label class="btn pri">📷 Adicionar foto do carro${inp}</label><span class="dica">Dica: fotos com fundo branco se misturam com o cenário.</span></div>`}
     <div class="leg"><b>${esc(c.nome.toUpperCase())}</b></div>
   </div>${temFoto(c) && S.ajOcultos? `<div class="ajustes"><button data-aj="mostrar" title="Mostrar os botões de ajuste da foto">⚙ Ajustar foto</button></div>` : ""}${temFoto(c) && !S.ajOcultos? `
       <div class="ajustes" aria-label="Ajustar foto">
