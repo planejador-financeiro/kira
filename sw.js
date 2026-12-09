@@ -1,7 +1,7 @@
 /* Kuruma — funciona sem internet depois da primeira visita */
-const VERSAO = "kuruma-v7";
+const VERSAO = "kuruma-v8";
 const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./kuruma-nuvem.js", "./firebase-config.js",
-  "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./privacidade.html", "./kiki-sprites.js"];
+  "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./privacidade.html", "./kiki-sprites.js", "./kiki-transicoes.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));

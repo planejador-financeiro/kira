@@ -5372,7 +5372,7 @@ function fundoPraia(c,t){ const R2=()=>{ c.beginPath(); c.arc(150,214,150,0,7); 
    - movimento: molas suaves entre estados, cruzamento de quadros, respiração, piscadas, cauda balançando */
 const SPR={pronto:false,pedido:null,img:{},tela:new Map(),mask:{}};
 function sprCarrega(){ if(SPR.pronto) return Promise.resolve(); if(SPR.pedido) return SPR.pedido;
-  SPR.pedido=new Promise(ok=>{ const fim=()=>{ if(window.KIKI_SPRITES){ SPR.pronto=true; ultPend=0; } ok(); };
+  SPR.pedido=new Promise(ok=>{ const fim=()=>{ if(window.KIKI_SPRITES){ SPR.pronto=true; ultPend=0; (window.requestIdleCallback||setTimeout)(()=>{ if(window.KIKI_TRANS) return; const t=document.createElement("script"); t.src="kiki-transicoes.js"; t.async=true; document.head.appendChild(t); },{timeout:2500}); } ok(); };
     if(window.KIKI_SPRITES){ fim(); return; }
     const sc=document.createElement("script"); sc.src="kiki-sprites.js"; sc.async=true; sc.onload=fim; sc.onerror=()=>{ SPR.pedido=null; ok(); }; document.head.appendChild(sc); });
   return SPR.pedido; }
@@ -5413,7 +5413,7 @@ const HALO=3, MG=HALO+2;
 function sprTela(nome,roupa){ const chave=nome+"|"+roupa; let c=SPR.tela.get(chave); if(c) return c; const r=sprImg(nome); if(!r) return null;
   const w=r.d.w, h=r.d.h, R=GUARDA[roupa]||GUARDA.moletom;
   const base=document.createElement("canvas"); base.width=w; base.height=h; const g=base.getContext("2d"); g.drawImage(r.im,0,0);
-  if(R.c||R.l){ const px=g.getImageData(0,0,w,h), D=px.data; const mc=document.createElement("canvas"); mc.width=w; mc.height=h; const mg=mc.getContext("2d"); mg.drawImage(r.mk,0,0); const M=mg.getImageData(0,0,w,h).data;
+  if(R.c||R.l){ const px=g.getImageData(0,0,w,h), D=px.data; const mc=document.createElement("canvas"); mc.width=w; mc.height=h; const mg=mc.getContext("2d"); mg.drawImage(r.mk,0,0,w,h); const M=mg.getImageData(0,0,w,h).data;
     const cc=R.c&&hexRGB(R.c), lc=R.l&&hexRGB(R.l);
     for(let i=0;i<D.length;i+=4){ const wr=cc?M[i]/255:0, wg=lc?M[i+1]/255:0; if(wr<.02&&wg<.02) continue;
       const L=D[i]*.3+D[i+1]*.59+D[i+2]*.11;
@@ -5421,7 +5421,7 @@ function sprTela(nome,roupa){ const chave=nome+"|"+roupa; let c=SPR.tela.get(cha
       if(wr>.02) tinge(cc,r.d.lr||49,wr); if(wg>.02) tinge(lc,78,wg); }
     g.putImageData(px,0,0);
     if(R.e){ /* estampa recortada pela máscara do moletom */ const ec=document.createElement("canvas"); ec.width=w; ec.height=h; const eg=ec.getContext("2d"); estampa(eg,R.e,w,h);
-      const am=document.createElement("canvas"); am.width=w; am.height=h; const ag=am.getContext("2d"); ag.drawImage(r.mk,0,0); const A=ag.getImageData(0,0,w,h); for(let i=0;i<A.data.length;i+=4){ A.data[i+3]=A.data[i]; } ag.putImageData(A,0,0);
+      const am=document.createElement("canvas"); am.width=w; am.height=h; const ag=am.getContext("2d"); ag.drawImage(r.mk,0,0,w,h); const A=ag.getImageData(0,0,w,h); for(let i=0;i<A.data.length;i+=4){ A.data[i+3]=A.data[i]; } ag.putImageData(A,0,0);
       eg.globalCompositeOperation="destination-in"; eg.drawImage(am,0,0); g.drawImage(ec,0,0); } }
   c=document.createElement("canvas"); c.width=w+MG*2; c.height=h+MG*2; const k=c.getContext("2d");
   const sil=document.createElement("canvas"); sil.width=w; sil.height=h; const sg=sil.getContext("2d"); sg.drawImage(base,0,0); sg.globalCompositeOperation="source-in"; sg.fillStyle="#fff"; sg.fillRect(0,0,w,h);
@@ -5471,10 +5471,11 @@ const SPR_ANIM={
   happy:{q:[["animada",9,"pulinho"]]},
   risada:{q:[["pulando",9,"pulo"]]},
   desapontada:{q:[["pata-na-boca",9,"murcha"]]},
-  sad:{q:[["sentada-triste",1.1,"murcha"],["chorando",9,"soluco"]],fim:1},
+  sad:{q:[["chorando",9,"soluco"]]},
+  cruzados:{q:[["bracos-cruzados",9,"balanca"]]},
   triste:{q:[["sentada-triste",9,"murcha"]]},
   greeting:{q:[["acenando",9,"aceno"]]},
-  celebration:{q:[["pulinho",.42,"pulinho"],["vibrando",.5,"festa"],["comemorando",.55,"festa"],["confete",9,"festa"]],fim:1},
+  celebration:{q:[["confete",9,"festa"]]},
   danca:{q:[["pulando",9,"danca"]]},
   dinheiro:{q:[["moeda",9,"brilho"]]},
   proud:{q:[["orgulhosa",9,"orgulho"]]},
@@ -5482,18 +5483,30 @@ const SPR_ANIM={
   calma:{q:[["tranquila",9,"calmo"]]},
   shy:{q:[["timida",9,"balanca"]]},
   worried:{q:[["pata-na-boca",9,"treme"]]},
-  angry:{q:[["irritada",.9,"balanca"],["brava",9,"bravo"]],fim:1},
+  angry:{q:[["brava",9,"bravo"]]},
   surprise:{q:[["surpresa",9,"susto"]]},
   espirro:{q:[["surpresa",.7,"susto"],["parada-sorrindo",2.7,"pulinho"]]},
   praia:{q:[["praia",9,"bebe"]]},
   bocejo:{q:[["bocejando",2.6,"boceja"],["parada",2.4,"respira"]]},
-  sleepy:{q:[["bocejando",1.9,"boceja"],["cochilando",2.2,"dorme"],["deitando",1.3,"dorme"],["dormindo",9,"dorme"]],fim:1},
+  sleepy:{q:[["cochilando",2,"dorme"],["deitando",1.2,"dorme"],["dormindo",9,"dorme"]],fim:1},
   peek:{q:[["espiando",9,"espia"]]} };
-const SPR_MAP={parado:"idle",atencao:"atento",escuta:"escuta",explica:"fala",aponta:"aponta",duvida:"thinking",confusa:"thinking",curiosa:"curiosa",pensa:"thinking",
+const SPR_MAP={parado:"idle",atencao:"atento",escuta:"escuta",explica:"fala",aponta:"aponta",duvida:"cruzados",confusa:"cruzados",curiosa:"curiosa",pensa:"thinking",
   satisfeita:"satisfeita",feliz:"happy",risada:"risada",piscadinha:"happy",desapontada:"desapontada",triste:"triste",chora:"sad",acena:"greeting",festa:"celebration",
   danca:"danca",dinheiro:"dinheiro",orgulhosa:"proud",amor:"love",borboleta:"calma",praia:"praia",envergonhada:"shy",preocupa:"worried",brava:"angry",susto:"surprise",
   espirro:"espirro",bocejo:"bocejo",dorme:"sleepy",
   /* nomes novos também valem */ idle:"idle",happy:"happy",greeting:"greeting",thinking:"thinking",sad:"sad",angry:"angry",surprise:"surprise",sleepy:"sleepy",celebration:"celebration",worried:"worried",love:"love",shy:"shy",proud:"proud",peek:"peek"};
+const SPR_TRANS={thinking:"pensando",curiosa:"pensando",greeting:"acenando",aponta:"acenando",risada:"pulando",happy:"pulando",danca:"pulando",
+  worried:"pata-na-boca",desapontada:"pata-na-boca",sad:"chorando",angry:"brava",surprise:"surpresa",espirro:"surpresa",celebration:"confete",
+  sleepy:"dormindo",cruzados:"bracos-cruzados"};
+const SPR_SEM_VOLTA={sleepy:1};
+window.addEventListener("kiki-trans",()=>{ const T=window.KIKI_TRANS; if(T) Object.values(T).forEach(l=>l.forEach(n=>sprImg(n))); }); /* deitada não "volta" pelos quadros de bocejo em pé */
+function sprFila(de,para){ const T=window.KIKI_TRANS; if(!T) return null; const f=[];
+  const a=SPR_TRANS[de], b=SPR_TRANS[para];
+  if(a&&T[a]&&!SPR_SEM_VOLTA[de]) T[a].slice().reverse().forEach(n=>f.push(n));
+  if(b&&T[b]) T[b].forEach(n=>f.push(n));
+  if(!f.length) return null; if(f.some(n=>!sprImg(n))) return null; /* ainda decodificando: não arrisca piscar */
+  const r=a&&b?1.35:1, N=f.length; /* desenho a ~13 quadros/s, o primeiro e o último seguram um pouco mais */
+  return f.map((n,i)=>({n,d:(i===0||i===N-1?.12:.075)/r})); }
 const TREJ=[["parada-sorrindo",1.6,"pulinho"],["tranquila",2.6,"calmo"],["parada-sorrindo",1.3,"respira"]];
 /* sprites que cada animação usa (para decodificar antes de precisar) */
 const sprUsa=a=>{ const A=SPR_ANIM[a]||SPR_ANIM.idle, l=A.q.map(q=>q[0]); l.forEach(n=>{ if(KIKI_SPRITES[n+"-piscando"]) l.push(n+"-piscando"); }); if(A.vida) TREJ.forEach(q=>l.push(q[0])); return l; };
@@ -5516,7 +5529,9 @@ function sprQuadro(I,t,rm){ const S=I.spr, A=SPR_ANIM[S.anim]||SPR_ANIM.idle;
 
 /* onde o sprite fica no palco antigo (300 de largura; pés em y=366; olhos do desenho antigo em y≈104) */
 const SPR_ESC={corpo:1.17, roupa:.86, busto:.98, rosto:.9, humor:1.06};
-function sprLugar(I,d){ const v=I.vista||"corpo"; let e=SPR_ESC[v]||1;
+function sprLugar(I,d){ if(d.base){ const b=KIKI_SPRITES[d.base]; b.nome=b.nome||d.base; const L=sprLugar(I,b), es=d.es||1;
+    return {e:L.e*es, x:L.x-d.mg*L.e, y:L.y-d.mg*L.e, pe:[(b.w/2+d.mg)/es,(b.h+d.mg)/es]}; }
+  const v=I.vista||"corpo"; let e=SPR_ESC[v]||1;
   if(v==="corpo"||v==="roupa"){ const pe=v==="corpo"?366:306;
     /* cabeça do mesmo tamanho em todas as poses (as da folha e as do GIF foram desenhadas em escalas diferentes) */
     const K={deitando:.8,cochilando:.9,dormindo:.9}[d.nome];
@@ -5527,7 +5542,7 @@ function sprLugar(I,d){ const v=I.vista||"corpo"; let e=SPR_ESC[v]||1;
   const ee=e*cl(62/Math.hypot(o[1][0]-o[0][0],o[1][1]-o[0][1]),.92,1.15)*(I.pequena&&v==="busto"?.9:1);
   return {e:ee, x:150-mx*ee, y:alvoY-my*ee, pe:[d.w/2,d.h]}; }
 
-function sprOlhos(I,nome){ const d=window.KIKI_SPRITES&&KIKI_SPRITES[nome]; if(!d) return null; d.nome=d.nome||nome; const L=sprLugar(I,d);
+function sprOlhos(I,nome){ let d=window.KIKI_SPRITES&&KIKI_SPRITES[nome]; if(!d) return null; if(d.base) d=KIKI_SPRITES[d.base]; d.nome=d.nome||nome; const L=sprLugar(I,d);
   const o=d.o||[[d.w*.4,d.h*.42],[d.w*.6,d.h*.42]], mx=(o[0][0]+o[1][0])/2, my=(o[0][1]+o[1][1])/2; const de=Math.hypot(o[1][0]-o[0][0],o[1][1]-o[0][1])*L.e; return {x:L.x+mx*L.e, y:L.y+my*L.e, e:L.e, de}; }
 let SPR_AUX=null;
 function sprDesenha(I,nome,m,alfa,P){ const r=sprImg(nome); if(!r) return false; const d=r.d, tela=sprTela(nome,I.roupaSpr); if(!tela) return false;
@@ -5543,7 +5558,8 @@ function sprDesenha(I,nome,m,alfa,P){ const r=sprImg(nome); if(!r) return false;
     ctx.drawImage(SPR_AUX,-MG,-MG);
   } else ctx.drawImage(tela,-MG,-MG);
   /* acessórios da loja presos aos olhos do sprite */
-  if((P.cab||P.ros)&&d.o){ const [a,b]=d.o, dx=b[0]-a[0], dy=b[1]-a[1], sc=Math.hypot(dx,dy)/52, an=Math.atan2(dy,dx);
+  const dO=d.o||(d.base&&KIKI_SPRITES[d.base].o&&KIKI_SPRITES[d.base].o.map(([px,py])=>[(px+d.mg)/(d.es||1),(py+d.mg)/(d.es||1)]));
+  if((P.cab||P.ros)&&dO){ const [a,b]=dO, dx=b[0]-a[0], dy=b[1]-a[1], sc=Math.hypot(dx,dy)/52, an=Math.atan2(dy,dx);
     ctx.save(); ctx.translate(a[0],a[1]); ctx.rotate(an); ctx.scale(sc,sc); ctx.translate(-124,-104); try{ acessorios(P.cab,P.ros,0,P); }catch(e){} ctx.restore(); }
   ctx.restore(); return true; }
 
@@ -5551,7 +5567,7 @@ function sprDesenha(I,nome,m,alfa,P){ const r=sprImg(nome); if(!r) return false;
 const SPR_CAN=["dx","dy","rot","sx","sy","cauda"], SPR_BASE={dx:0,dy:0,rot:0,sx:1,sy:1,cauda:0};
 function sprPinta(I,t,dt,P){ if(!I.spr) I.spr={anim:"",i:0,tq:t,t0:t,mola:{},troca:-9};
   const S=I.spr, rm=RM.matches, alvoAnim=SPR_MAP[I.estado]||"idle";
-  if(alvoAnim!==S.anim){ S.ant=S.atual; S.trocaAnim=t; S.anim=alvoAnim; S.i=0; S.tq=t; S.t0=t; S.trej=null; S.troca=t; S.proxP=t+1.4+Math.random()*2.5; S.piscaAte=0; sprUsa(alvoAnim).forEach(sprImg); }
+  if(alvoAnim!==S.anim){ if(!rm&&!I.estatico&&!I.pequena&&S.anim){ const fl=sprFila(S.anim,alvoAnim); S.fila=fl?{q:fl,i:0,t:t}:null; } S.ant=S.atual; S.trocaAnim=t; S.anim=alvoAnim; S.i=0; S.tq=t; S.t0=t; S.trej=null; S.troca=t; S.proxP=t+1.4+Math.random()*2.5; S.piscaAte=0; sprUsa(alvoAnim).forEach(sprImg); }
   I.roupaSpr=GUARDA[I.roupa||RP]?(I.roupa||RP):"moletom";
   if(I.pequena&&!rm){ /* emote (ícone pequeno): uma pose só, sem troca, sem balanço — só respira e pisca, cada uma no seu ritmo */
     const A=SPR_ANIM[S.anim]||SPR_ANIM.idle; let n=A.q[A.fim?A.q.length-1:0][0];
@@ -5559,7 +5575,9 @@ function sprPinta(I,t,dt,P){ if(!I.spr) I.spr={anim:"",i:0,tq:t,t0:t,mola:{},tro
     if(KIKI_SPRITES[n+"-piscando"]){ if(t>S.proxP){ S.piscaAte=t+.13; S.proxP=t+3+Math.random()*5; } if(t<S.piscaAte) n=n+"-piscando"; }
     const r=1+.014*s((t+S.fase)*2*Math.PI/3.4);
     S.atual={n,m:{sy:r,sx:2-r}}; if(!sprDesenha(I,n,S.atual.m,1,P)) sprDesenha(I,"parada",S.atual.m,1,P); return; }
-  const q=sprQuadro(I,t,rm);
+  let q=sprQuadro(I,t,rm);
+  if(S.fila){ const F=S.fila; while(F.i<F.q.length&&t-F.t>=F.q[F.i].d){ F.t+=F.q[F.i].d; F.i++; }
+    if(F.i<F.q.length){ q={n:F.q[F.i].n,m:"respira",tl:t-S.t0,ta:0,k:0}; S.tq=t; S.t0=t; S.i=0; } else S.fila=null; }
   const alvo=Object.assign({},SPR_BASE,(!rm&&q.m&&SPR_MOV[q.m])?SPR_MOV[q.m](q.tl,q.ta,q.k):{});
   /* olhar/inclinação que o app pede (seguir o cursor, falar) vira um leve balanço do corpo todo */
   if(!rm){ alvo.rot+=cl((P.olhar||0)*.004,-.02,.02); alvo.dx+=cl((P.olhar||0)*.5,-2.5,2.5); if(P.boca==="aberta") alvo.sy*=1.012; }
@@ -5570,7 +5588,7 @@ function sprPinta(I,t,dt,P){ if(!I.spr) I.spr={anim:"",i:0,tq:t,t0:t,mola:{},tro
     else { const kk=k==="cauda"?120:190, dd=k==="cauda"?14:21; const n=Math.max(1,Math.ceil(h/.008)), hh=h/n; for(let j=0;j<n;j++){ const ac=kk*(alvo[k]-m.v)-dd*m.vel; m.vel+=ac*hh; m.v+=m.vel*hh; } }
     alvo[k]=m.v; });
   const base=n=>n.replace(/-piscando$/,"");
-  const mudou=S.atual&&base(S.atual.n)!==base(q.n);
+  const mudou=S.atual&&base(S.atual.n)!==base(q.n)&&!(/^t-/.test(S.atual.n)&&/^t-/.test(q.n));
   if(mudou&&!rm&&!I.estatico){ const o0=sprOlhos(I,S.atual.n), o1=sprOlhos(I,q.n);
     S.ant={n:S.atual.n,m:Object.assign({},S.atual.m)}; S.tAnt=t; S.forca=alvoAnim!==S.animAnt?1:.6;
     if(o0&&o1){ /* deslocamento em unidades do sprite novo, somado ao que sobrou da transição anterior */ const e=o1.e||1;
@@ -5582,7 +5600,7 @@ function sprPinta(I,t,dt,P){ if(!I.spr) I.spr={anim:"",i:0,tq:t,t0:t,mola:{},tro
   const dT=t-(S.tAnt||-9), F=S.forca||1;
   if(S.ant&&dT<.6){ const k=Math.exp(-dT*8)*Math.cos(dT*16); alvo.sy*=1-.04*k*F; alvo.sx*=1+.025*k*F; }
   S.atual={n:q.n,m:alvo};
-  const FD=.22, fa=S.ant&&!rm? Math.min(1,dT/FD) : 1;
+  const FD=S.ant&&/^t-/.test(S.ant.n)?.12:.22, fa=S.ant&&!rm? Math.min(1,dT/FD) : 1;
   if(S.ant&&fa<1){ const m=Object.assign({},S.ant.m); if(S.off){ const o1=sprOlhos(I,q.n), o0=sprOlhos(I,S.ant.n); if(o1&&o0){ m.dx=(m.dx||0)+(o1.x+S.off.x*o1.e-o0.x)/o0.e; m.dy=(m.dy||0)+(o1.y+S.off.y*o1.e-o0.y)/o0.e; } }
     sprDesenha(I,S.ant.n,m,1-ease(fa),P); }
   else if(fa>=1) S.ant=null;
