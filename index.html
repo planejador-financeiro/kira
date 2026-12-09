@@ -336,7 +336,10 @@ tr.hl td{background:var(--accent-soft)}
   .tb-r .zoom{display:none}
   .tb-r .lbl{display:none}
   #btnBCTop{width:40px;height:40px;border-radius:50%;padding:0;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
-  #avisoTop{top:auto;left:12px;right:12px;width:auto;bottom:calc(82px + env(safe-area-inset-bottom))}
+  /* no celular o aviso fica no alto, logo abaixo do botão de atualizar, longe do balão da Kiki e das conquistas lá embaixo;
+     se o texto for grande, ele rola e o "Fechar" continua sempre à vista */
+  #avisoTop{top:calc(64px + env(safe-area-inset-top));bottom:auto;left:12px;right:12px;width:auto;max-height:calc(100dvh - 64px - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;z-index:1200}
+  #avisoTop .avAcoes{position:sticky;bottom:-12px;background:#fff;margin:10px -14px -12px;padding:8px 14px 12px;border-top:1px solid #e6e3dc}
   .tb-info{grid-column:1 / -1;grid-row:2;font-size:12px;flex:none}
   h1{font-size:22px;margin-bottom:12px}
   .sub{display:none}
