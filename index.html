@@ -7010,6 +7010,33 @@ if(window.customElements&&!customElements.get("kiki-mascote")){
 })();
 </script>
 
+<style id="kiraTintaCss">
+.kiraTinta{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:9000}
+.kiraTinta svg{position:absolute;left:-100px;top:-100px;width:200px;height:200px;overflow:visible}
+@media (prefers-reduced-motion:reduce){.kiraTinta{display:none}}
+</style>
+<script id="kiraTintaJs">
+(function(){
+  const S=0.35;
+  function mancha(){
+    const n=9, pts=[];
+    for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, r=44+Math.random()*44; pts.push([100+Math.cos(a)*r,100+Math.sin(a)*r]); }
+    let d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+    for(let i=0;i<n;i++){ const p=pts[(i+1)%n], q=pts[(i+2)%n]; d+=' Q'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' '+((p[0]+q[0])/2).toFixed(1)+' '+((p[1]+q[1])/2).toFixed(1); }
+    return d+'Z';
+  }
+  function tinta(x,y){
+    const w=document.createElement('div');
+    w.className='kiraTinta';
+    w.style.transform='translate('+x+'px,'+y+'px)';
+    w.innerHTML='<svg viewBox="0 0 200 200"><path d="'+mancha()+'" fill="#c8170f" opacity=".3"/><path d="'+mancha()+'" fill="none" stroke="#c8170f" stroke-width="1" opacity=".35"/></svg>';
+    document.body.appendChild(w);
+    const svg=w.querySelector('svg');
+    svg.animate([{transform:'scale(.1)',opacity:1},{transform:'scale('+(1.05*S)+')',opacity:.6,offset:.45},{transform:'scale('+(1.15*S)+')',opacity:0}],{duration:800,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).onfinish=()=>w.remove();
+  }
+  document.addEventListener('pointerdown',e=>{ if(e.button!==0&&e.pointerType==='mouse') return; tinta(e.clientX,e.clientY); },{passive:true});
+})();
+</script>
 <script>if("serviceWorker" in navigator){ const tinha=!!navigator.serviceWorker.controller; let rec=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(tinha&&!rec){ rec=true; location.reload(); } }); addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{})); }</script>
 </body>
 </html>
